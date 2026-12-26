@@ -30,7 +30,7 @@ while (again.ToLower() == "a")
         Console.Write("Neplatný vstup! Zadejte, kdo začíná (1 = X, 2 = O): ");
     }
 
-    // Výběr zda budeme začínat
+    // Výběr, kdo začíná
     char hrac = 'X';
     if (zacina == 2)
     {
@@ -92,7 +92,7 @@ while (again.ToLower() == "a")
                 if (sloupec < velikost - 1) sloupec++;
                 break;
 
-            // Položení znaku — musí být uvnitř switch!
+            // Položení znaku
             case ConsoleKey.Enter:
             case ConsoleKey.Spacebar:
                 if (plocha[radek, sloupec] == '.')
@@ -100,7 +100,13 @@ while (again.ToLower() == "a")
                     plocha[radek, sloupec] = hrac;
                     pocetTahu++;
 
-                    if (pocetTahu == velikost * velikost)
+                    if (Vyhra(plocha, velikost, radek, sloupec, delka))
+                    {
+                        VykresliPlochu(plocha, velikost, -1, -1); // -1 = bez kurzoru
+                        Console.WriteLine("Vyhrál hráč " + hrac + "!");
+                        konec = true;
+                    }
+                    else if (pocetTahu == velikost * velikost)
                     {
                         VykresliPlochu(plocha, velikost, -1, -1); // -1 = bez kurzoru
                         Console.WriteLine("Remíza, plocha je plná.");
@@ -155,4 +161,43 @@ static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
         }
         Console.WriteLine();
     }
+}
+
+// Zjistí, jestli poslední tah vytvořil vítěznou řadu
+static bool Vyhra(char[,] plocha, int velikost, int radek, int sloupec, int delka)
+{
+    // V každém směru sečteme obě strany a přičteme 1 za právě položený znak
+    int vodorovne = 1 + Spocitej(plocha, velikost, radek, sloupec, 0, 1)
+                      + Spocitej(plocha, velikost, radek, sloupec, 0, -1);
+    int svisle = 1 + Spocitej(plocha, velikost, radek, sloupec, 1, 0)
+                   + Spocitej(plocha, velikost, radek, sloupec, -1, 0);
+    int sikmo1 = 1 + Spocitej(plocha, velikost, radek, sloupec, 1, 1)
+                   + Spocitej(plocha, velikost, radek, sloupec, -1, -1);
+    int sikmo2 = 1 + Spocitej(plocha, velikost, radek, sloupec, 1, -1)
+                   + Spocitej(plocha, velikost, radek, sloupec, -1, 1);
+
+    if (vodorovne >= delka || svisle >= delka || sikmo1 >= delka || sikmo2 >= delka)
+    {
+        return true;
+    }
+
+    return false;
+}
+
+// Spočítá stejné znaky jedním směrem (posunR a posunS určují směr)
+static int Spocitej(char[,] plocha, int velikost, int radek, int sloupec, int posunR, int posunS)
+{
+    int pocet = 0;
+    int r = radek + posunR;
+    int s = sloupec + posunS;
+
+    // Nejdřív kontrola, že jsme pořád v poli, až potom porovnání znaku
+    while (r >= 0 && r < velikost && s >= 0 && s < velikost && plocha[r, s] == plocha[radek, sloupec])
+    {
+        pocet++;
+        r = r + posunR;
+        s = s + posunS;
+    }
+
+    return pocet;
 }

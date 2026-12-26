@@ -57,6 +57,47 @@ while (again.ToLower() == "a")
 
     VykresliPlochu(plocha, velikost, radek, sloupec);
 
+    int pocetTahu = 0;
+    string zprava = "";
+    bool konec = false;
+
+    Console.CursorVisible = false; // schová blikající kurzor
+
+    while (konec == false)
+    {
+        VykresliPlochu(plocha, velikost, radek, sloupec);
+        Console.WriteLine("Na tahu je hráč " + hrac);
+        Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
+        Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
+        Console.WriteLine(zprava);
+        zprava = "";
+
+        ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
+
+        switch (klavesa)
+        {
+            // Pohyb kurzoru, podmínky hlídají okraje plochy
+            case ConsoleKey.UpArrow:
+            case ConsoleKey.W:
+                if (radek > 0) radek--;
+                break;
+            case ConsoleKey.DownArrow:
+            case ConsoleKey.S:
+                if (radek < velikost - 1) radek++;
+                break;
+            case ConsoleKey.LeftArrow:
+            case ConsoleKey.A:
+                if (sloupec > 0) sloupec--;
+                break;
+            case ConsoleKey.RightArrow:
+            case ConsoleKey.D:
+                if (sloupec < velikost - 1) sloupec++;
+                break;
+        }
+    }
+
+    Console.CursorVisible = true;
+
     // Dotaz směrem k uživateli na opakování
     Console.WriteLine();
     Console.WriteLine();

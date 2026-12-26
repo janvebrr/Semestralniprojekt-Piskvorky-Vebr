@@ -29,11 +29,12 @@ while (again.ToLower() == "a")
     {
         Console.Write("Neplatný vstup! Zadejte, kdo začíná (1 = X, 2 = O): ");
     }
+
     // Výběr zda budeme začínat
     char hrac = 'X';
     if (zacina == 2)
     {
-        hrac = 'O'; 
+        hrac = 'O';
     }
 
     // Vytvoříme 2D pole a naplníme ho tečkami
@@ -54,9 +55,6 @@ while (again.ToLower() == "a")
 
     int radek = velikost / 2; // kurzor začíná uprostřed
     int sloupec = velikost / 2;
-
-    VykresliPlochu(plocha, velikost, radek, sloupec);
-
     int pocetTahu = 0;
     string zprava = "";
     bool konec = false;
@@ -93,6 +91,33 @@ while (again.ToLower() == "a")
             case ConsoleKey.D:
                 if (sloupec < velikost - 1) sloupec++;
                 break;
+
+            // Položení znaku — musí být uvnitř switch!
+            case ConsoleKey.Enter:
+            case ConsoleKey.Spacebar:
+                if (plocha[radek, sloupec] == '.')
+                {
+                    plocha[radek, sloupec] = hrac;
+                    pocetTahu++;
+
+                    if (pocetTahu == velikost * velikost)
+                    {
+                        VykresliPlochu(plocha, velikost, -1, -1); // -1 = bez kurzoru
+                        Console.WriteLine("Remíza, plocha je plná.");
+                        konec = true;
+                    }
+                    else
+                    {
+                        // Střídání hráčů
+                        if (hrac == 'X') hrac = 'O';
+                        else hrac = 'X';
+                    }
+                }
+                else
+                {
+                    zprava = "Toto pole je už obsazené!";
+                }
+                break;
         }
     }
 
@@ -107,9 +132,11 @@ while (again.ToLower() == "a")
     Console.Write("Chcete program spustit znovu? ");
     again = Console.ReadLine() ?? "";
 }
-        //Pomocné metody 
-    // Vykreslí plochu, pole s kurzorem je v hranatých závorkách
-    static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
+
+//Pomocné metody
+
+// Vykreslí plochu, pole s kurzorem je v hranatých závorkách
+static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
 {
     Console.Clear();
 
@@ -126,6 +153,6 @@ while (again.ToLower() == "a")
                 Console.Write(" " + plocha[r, s] + " ");
             }
         }
-        Console.WriteLine(); 
+        Console.WriteLine();
     }
 }

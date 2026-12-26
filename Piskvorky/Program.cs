@@ -3,7 +3,6 @@
 Console.OutputEncoding = System.Text.Encoding.UTF8; // kvůli češtině
 Console.Clear();
 string again = "a";
-// .ToLower() převede vstup na malá písmena, takže program bude pokračovat při zadávání "a" tak i "A"
 while (again.ToLower() == "a")
 {
     Console.WriteLine();
@@ -37,16 +36,7 @@ while (again.ToLower() == "a")
         hrac = 'O';
     }
 
-    // Rekapitulace zadaných hodnot
-    Console.WriteLine();
-    Console.WriteLine("==================================");
-    // Výpis zadaných hodnot do jednoho řádku
-    Console.WriteLine($"Velikost plochy: {velikost}; Začíná hráč: {hrac}");
-    Console.WriteLine("==================================");
-    Console.WriteLine();
-
-    // Jádro konkrétního algoritmu
-
+   
 
     // Konec jádra konkrétního algoritmu
 
@@ -60,3 +50,4 @@ while (again.ToLower() == "a")
     Console.Write("Chcete program spustit znovu? ");
     again = Console.ReadLine() ?? "";
 }
+ //Pomocné metody 

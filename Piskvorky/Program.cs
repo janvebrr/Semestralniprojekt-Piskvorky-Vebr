@@ -29,17 +29,33 @@ while (again.ToLower() == "a")
     {
         Console.Write("Neplatný vstup! Zadejte, kdo začíná (1 = X, 2 = O): ");
     }
-
+    // Výběr zda budeme začínat
     char hrac = 'X';
     if (zacina == 2)
     {
-        hrac = 'O';
+        hrac = 'O'; 
     }
 
-   
+    // Vytvoříme 2D pole a naplníme ho tečkami
+    char[,] plocha = new char[velikost, velikost];
+    for (int r = 0; r < velikost; r++)
+    {
+        for (int s = 0; s < velikost; s++)
+        {
+            plocha[r, s] = '.';
+        }
+    }
 
-    // Konec jádra konkrétního algoritmu
+    int delka = 5; // kolik znaků v řadě vyhrává
+    if (velikost <= 6)
+    {
+        delka = 4;
+    }
 
+    int radek = velikost / 2; // kurzor začíná uprostřed
+    int sloupec = velikost / 2;
+
+    VykresliPlochu(plocha, velikost, radek, sloupec);
 
     // Dotaz směrem k uživateli na opakování
     Console.WriteLine();
@@ -50,4 +66,25 @@ while (again.ToLower() == "a")
     Console.Write("Chcete program spustit znovu? ");
     again = Console.ReadLine() ?? "";
 }
- //Pomocné metody 
+        //Pomocné metody 
+    // Vykreslí plochu, pole s kurzorem je v hranatých závorkách
+    static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
+{
+    Console.Clear();
+
+    for (int r = 0; r < velikost; r++)
+    {
+        for (int s = 0; s < velikost; s++)
+        {
+            if (r == radek && s == sloupec)
+            {
+                Console.Write("[" + plocha[r, s] + "]");
+            }
+            else
+            {
+                Console.Write(" " + plocha[r, s] + " ");
+            }
+        }
+        Console.WriteLine(); 
+    }
+}

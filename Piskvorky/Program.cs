@@ -2,6 +2,10 @@
 
 Console.OutputEncoding = System.Text.Encoding.UTF8; // kvůli češtině
 Console.Clear();
+// Skóre se pamatuje po celou dobu behu programu
+int vyhryX = 0;
+int vyhryO = 0;
+int remizy = 0;
 string again = "a";
 while (again.ToLower() == "a")
 {
@@ -13,7 +17,7 @@ while (again.ToLower() == "a")
     Console.WriteLine("************** Jan Vébr **********************");
     Console.WriteLine("**********************************************");
     Console.WriteLine("**********************************************");
-    // Hlavní menu, přesun kvůli snadnejšímu ukončení programu 
+    // Hlavní menu, přesun kvůli snadnejšímu ukončení programu
     Console.WriteLine();
     Console.WriteLine("1 = Hráč vs. Hráč");
     Console.WriteLine("2 = Hráč vs. Počítač (vy jste X, počítač je O)");
@@ -26,10 +30,9 @@ while (again.ToLower() == "a")
     }
     if (volba == 3)
     {
-        break; 
+        break;
     }
     bool protiPocitaci = volba == 2;
-
     // Vstup první hodnoty
     Console.Write("Zadejte velikost plochy (celé číslo 5-20): ");
     int velikost;
@@ -52,106 +55,158 @@ while (again.ToLower() == "a")
         hrac = 'O';
     }
 
-    // Vytvoříme 2D pole a naplníme ho tečkami
-    char[,] plocha = new char[velikost, velikost];
-    for (int r = 0; r < velikost; r++)
-    {
-        for (int s = 0; s < velikost; s++)
-        {
-            plocha[r, s] = '.';
-        }
-    }
-
     int delka = 5; // kolik znaků v řadě vyhrává
     if (velikost <= 6)
     {
         delka = 4;
     }
 
-    int radek = velikost / 2; // kurzor začíná uprostřed
-    int sloupec = velikost / 2;
-    int pocetTahu = 0;
-    string zprava = "";
-    bool konec = false;
+    // Rekapitulace zadaných hodnot
+    Console.WriteLine();
+    Console.WriteLine("==================================");
+    Console.WriteLine($"Velikost plochy: {velikost}; Začíná hráč: {hrac}");
+    Console.WriteLine("==================================");
+    Console.WriteLine();
+    Console.WriteLine("Stiskněte libovolnou klávesu pro start hry...");
+    Console.ReadKey(true);
 
-    Console.CursorVisible = false; // schová blikající kurzor
-
-    while (konec == false)
+    bool hratZnovu = true;
+    while (hratZnovu) // jeden průchod = jedna partie
     {
-        VykresliPlochu(plocha, velikost, radek, sloupec);
-        Console.WriteLine("Na tahu je hráč " + hrac);
-        Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
-        Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
-        Console.WriteLine(zprava);
-        zprava = "";
-
-        ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
-
-        switch (klavesa)
+        // Začínající hráč, po opakování se 
+        hrac = 'X';
+        if (zacina == 2)
         {
-            // Pohyb kurzoru, podmínky hlídají okraje plochy
-            case ConsoleKey.UpArrow:
-            case ConsoleKey.W:
-                if (radek > 0) radek--;
-                break;
-            case ConsoleKey.DownArrow:
-            case ConsoleKey.S:
-                if (radek < velikost - 1) radek++;
-                break;
-            case ConsoleKey.LeftArrow:
-            case ConsoleKey.A:
-                if (sloupec > 0) sloupec--;
-                break;
-            case ConsoleKey.RightArrow:
-            case ConsoleKey.D:
-                if (sloupec < velikost - 1) sloupec++;
-                break;
+            hrac = 'O';
+        }
 
-            // Položení znaku
-            case ConsoleKey.Enter:
-            case ConsoleKey.Spacebar:
-                if (plocha[radek, sloupec] == '.')
-                {
-                    plocha[radek, sloupec] = hrac;
-                    pocetTahu++;
+        // Vytvoříme 2D pole a naplníme ho tečkami
+        char[,] plocha = new char[velikost, velikost];
+        for (int r = 0; r < velikost; r++)
+        {
+            for (int s = 0; s < velikost; s++)
+            {
+                plocha[r, s] = '.';
+            }
+        }
 
-                    if (Vyhra(plocha, velikost, radek, sloupec, delka))
+        int radek = velikost / 2; // kurzor začíná uprostřed
+        int sloupec = velikost / 2;
+        int pocetTahu = 0;
+        string zprava = "";
+        string vysledek = "";
+        bool konec = false;
+
+        Console.CursorVisible = false; // schová blikající kurzor
+
+        while (konec == false)
+        {
+            bool polozeno = false; // kontroluje, zda byl 
+
+            VykresliPlochu(plocha, velikost, radek, sloupec);
+            Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
+            Console.WriteLine("Na tahu je hráč " + hrac);
+            Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
+            Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
+            Console.WriteLine(zprava);
+            zprava = "";
+
+            ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
+
+            switch (klavesa)
+            {
+                // Pohyb kurzoru, podmínky hlídají okraje plochy
+                case ConsoleKey.UpArrow:
+                case ConsoleKey.W:
+                    if (radek > 0) radek--;
+                    break;
+                case ConsoleKey.DownArrow:
+                case ConsoleKey.S:
+                    if (radek < velikost - 1) radek++;
+                    break;
+                case ConsoleKey.LeftArrow:
+                case ConsoleKey.A:
+                    if (sloupec > 0) sloupec--;
+                    break;
+                case ConsoleKey.RightArrow:
+                case ConsoleKey.D:
+                    if (sloupec < velikost - 1) sloupec++;
+                    break;
+
+                // Položení znaku
+                case ConsoleKey.Enter:
+                case ConsoleKey.Spacebar:
+                    if (plocha[radek, sloupec] == '.')
                     {
-                        VykresliPlochu(plocha, velikost, -1, -1); // -1 = bez kurzoru
-                        Console.WriteLine("Vyhrál hráč " + hrac + "!");
-                        konec = true;
-                    }
-                    else if (pocetTahu == velikost * velikost)
-                    {
-                        VykresliPlochu(plocha, velikost, -1, -1); // -1 = bez kurzoru
-                        Console.WriteLine("Remíza, plocha je plná.");
-                        konec = true;
+                        plocha[radek, sloupec] = hrac;
+                        polozeno = true;
                     }
                     else
                     {
-                        // Střídání hráčů
-                        if (hrac == 'X') hrac = 'O';
-                        else hrac = 'X';
+                        zprava = "Toto pole je už obsazené!";
                     }
+                    break;
+            }
+
+            // Vyhodnocení tahu (v dalším commitu se použije i pro počítač)
+            if (polozeno)
+            {
+                pocetTahu++;
+
+                if (Vyhra(plocha, velikost, radek, sloupec, delka))
+                {
+                    if (hrac == 'X') vyhryX++;
+                    else vyhryO++;
+
+                    vysledek = "Vyhrál hráč " + hrac + "!";
+                    konec = true;
+                }
+                else if (pocetTahu == velikost * velikost)
+                {
+                    remizy++;
+                    vysledek = "Remíza, plocha je plná.";
+                    konec = true;
                 }
                 else
                 {
-                    zprava = "Toto pole je už obsazené!";
+                    // Střídání hráčů
+                    if (hrac == 'X') hrac = 'O';
+                    else hrac = 'X';
                 }
-                break;
+            }
+        }
+
+        // Konec partie, kurzor zůstává na posledním tahu
+        Console.CursorVisible = true;
+        VykresliPlochu(plocha, velikost, radek, sloupec);
+        Console.WriteLine(zprava);
+        Console.WriteLine(vysledek);
+        Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
+
+        // Volba, jak se bude  pokračovat ve hře 
+        Console.WriteLine();
+        Console.WriteLine("1 = Hrát znovu (začne druhý hráč)");
+        Console.WriteLine("2 = Hlavní menu");
+        Console.WriteLine("3 = Konec");
+        Console.Write("Vaše volba: ");
+        int dalsi;
+        while (!int.TryParse(Console.ReadLine(), out dalsi) || dalsi < 1 || dalsi > 3)
+        {
+            Console.Write("Neplatný vstup! Zadejte 1, 2 nebo 3: ");
+        }
+
+        if (dalsi == 1)
+        {
+            // Vystřídáme začínajícího hráče
+            if (zacina == 1) zacina = 2;
+            else zacina = 1;
+        }
+        else
+        {
+            hratZnovu = false; // zpět do menu
+            if (dalsi == 3) again = "n"; // ukončí program
         }
     }
-
-    Console.CursorVisible = true;
-
-    // Dotaz směrem k uživateli na opakování
-    Console.WriteLine();
-    Console.WriteLine();
-    Console.WriteLine("Pro opakování programu stiskněte klávesu a. Následně potvrďte klávesou Enter. ");
-    Console.WriteLine("Jakoukoli jinou klávesou program ukončíte.");
-    Console.WriteLine();
-    Console.Write("Chcete program spustit znovu? ");
-    again = Console.ReadLine() ?? "";
 }
 
 //Pomocné metody

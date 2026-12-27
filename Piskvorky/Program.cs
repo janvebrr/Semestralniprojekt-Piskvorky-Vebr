@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8; // kvůli češtině
 Console.Clear();
@@ -73,7 +74,7 @@ while (again.ToLower() == "a")
     bool hratZnovu = true;
     while (hratZnovu) // jeden průchod = jedna partie
     {
-        // Začínající hráč, po opakování se 
+        // Začínající hráč, po opakování se střídá
         hrac = 'X';
         if (zacina == 2)
         {
@@ -103,52 +104,65 @@ while (again.ToLower() == "a")
         {
             bool polozeno = false; // kontroluje, zda byl 
 
-            VykresliPlochu(plocha, velikost, radek, sloupec);
-            Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
-            Console.WriteLine("Na tahu je hráč " + hrac);
-            Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
-            Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
-            Console.WriteLine(zprava);
-            zprava = "";
-
-            ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
-
-            switch (klavesa)
+            if (protiPocitaci && hrac == 'O')
             {
-                // Pohyb kurzoru, podmínky hlídají okraje plochy
-                case ConsoleKey.UpArrow:
-                case ConsoleKey.W:
-                    if (radek > 0) radek--;
-                    break;
-                case ConsoleKey.DownArrow:
-                case ConsoleKey.S:
-                    if (radek < velikost - 1) radek++;
-                    break;
-                case ConsoleKey.LeftArrow:
-                case ConsoleKey.A:
-                    if (sloupec > 0) sloupec--;
-                    break;
-                case ConsoleKey.RightArrow:
-                case ConsoleKey.D:
-                    if (sloupec < velikost - 1) sloupec++;
-                    break;
+                // Tah počítače, kurzor se přesune na jeho pole
+                (int r, int s) tah = TahPocitace(plocha, velikost, delka);
+                radek = tah.r;
+                sloupec = tah.s;
+                plocha[radek, sloupec] = hrac;
+                zprava = "Počítač zahrál: řádek " + (radek + 1) + ", sloupec " + (sloupec + 1);
+                polozeno = true;
+            }
+            else
+            {
+                VykresliPlochu(plocha, velikost, radek, sloupec);
+                Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
+                Console.WriteLine("Na tahu je hráč " + hrac);
+                Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
+                Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
+                Console.WriteLine(zprava);
+                zprava = "";
 
-                // Položení znaku
-                case ConsoleKey.Enter:
-                case ConsoleKey.Spacebar:
-                    if (plocha[radek, sloupec] == '.')
-                    {
-                        plocha[radek, sloupec] = hrac;
-                        polozeno = true;
-                    }
-                    else
-                    {
-                        zprava = "Toto pole je už obsazené!";
-                    }
-                    break;
+                ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
+
+                switch (klavesa)
+                {
+                    // Pohyb kurzoru, podmínky hlídají okraje plochy
+                    case ConsoleKey.UpArrow:
+                    case ConsoleKey.W:
+                        if (radek > 0) radek--;
+                        break;
+                    case ConsoleKey.DownArrow:
+                    case ConsoleKey.S:
+                        if (radek < velikost - 1) radek++;
+                        break;
+                    case ConsoleKey.LeftArrow:
+                    case ConsoleKey.A:
+                        if (sloupec > 0) sloupec--;
+                        break;
+                    case ConsoleKey.RightArrow:
+                    case ConsoleKey.D:
+                        if (sloupec < velikost - 1) sloupec++;
+                        break;
+
+                    // Položení znaku
+                    case ConsoleKey.Enter:
+                    case ConsoleKey.Spacebar:
+                        if (plocha[radek, sloupec] == '.')
+                        {
+                            plocha[radek, sloupec] = hrac;
+                            polozeno = true;
+                        }
+                        else
+                        {
+                            zprava = "Toto pole je už obsazené!";
+                        }
+                        break;
+                }
             }
 
-            // Vyhodnocení tahu (v dalším commitu se použije i pro počítač)
+            // Vyhodnocení tahu 
             if (polozeno)
             {
                 pocetTahu++;
@@ -270,4 +284,71 @@ static int Spocitej(char[,] plocha, int velikost, int radek, int sloupec, int po
     }
 
     return pocet;
+}
+
+// Vybírá tah počítače: vyhrát, blokovat, náhodně vedle položených znaků
+static (int r, int s) TahPocitace(char[,] plocha, int velikost, int delka)
+{
+    // Nejdřív zkoušíme 'O' vlastní výhra, potom 'X' blokování
+    char[] znaky = { 'O', 'X' };
+
+    foreach (char znak in znaky)
+    {
+        for (int r = 0; r < velikost; r++)
+        {
+            for (int s = 0; s < velikost; s++)
+            {
+                if (plocha[r, s] == '.')
+                {
+                    plocha[r, s] = znak; // zkusíme položit znak
+                    bool vyhra = Vyhra(plocha, velikost, r, s, delka);
+                    plocha[r, s] = '.'; // hned vrátíme zpět
+
+                    if (vyhra)
+                    {
+                        return (r, s);
+                    }
+                }
+            }
+        }
+    }
+
+    // Seznam volných polí, která sousedí s nějakým znakem
+    List<(int r, int s)> kandidati = new List<(int r, int s)>();
+
+    for (int r = 0; r < velikost; r++)
+    {
+        for (int s = 0; s < velikost; s++)
+        {
+            if (plocha[r, s] == '.' && MaSouseda(plocha, velikost, r, s))
+            {
+                kandidati.Add((r, s));
+            }
+        }
+    }
+
+    // Žádný kandidát = deska je prázdná, hrajeme do středu
+    if (kandidati.Count == 0)
+    {
+        return (velikost / 2, velikost / 2);
+    }
+
+    return kandidati[Random.Shared.Next(kandidati.Count)];
+}
+
+// Zjistí, jestli je v okolí pole nějaký položený znak
+static bool MaSouseda(char[,] plocha, int velikost, int radek, int sloupec)
+{
+    for (int r = radek - 1; r <= radek + 1; r++)
+    {
+        for (int s = sloupec - 1; s <= sloupec + 1; s++)
+        {
+            if (r >= 0 && r < velikost && s >= 0 && s < velikost && plocha[r, s] != '.')
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }

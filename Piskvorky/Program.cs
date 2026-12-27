@@ -13,6 +13,22 @@ while (again.ToLower() == "a")
     Console.WriteLine("************** Jan Vébr **********************");
     Console.WriteLine("**********************************************");
     Console.WriteLine("**********************************************");
+    // Hlavní menu, přesun kvůli snadnejšímu ukončení programu 
+    Console.WriteLine();
+    Console.WriteLine("1 = Hráč vs. Hráč");
+    Console.WriteLine("2 = Hráč vs. Počítač (vy jste X, počítač je O)");
+    Console.WriteLine("3 = Konec programu");
+    Console.Write("Vaše volba: ");
+    int volba;
+    while (!int.TryParse(Console.ReadLine(), out volba) || volba < 1 || volba > 3)
+    {
+        Console.Write("Neplatný vstup! Zadejte 1, 2 nebo 3: ");
+    }
+    if (volba == 3)
+    {
+        break; 
+    }
+    bool protiPocitaci = volba == 2;
 
     // Vstup první hodnoty
     Console.Write("Zadejte velikost plochy (celé číslo 5-20): ");
@@ -29,22 +45,6 @@ while (again.ToLower() == "a")
     {
         Console.Write("Neplatný vstup! Zadejte, kdo začíná (1 = X, 2 = O): ");
     }
-    // Hlavní menu
-    Console.WriteLine();
-    Console.WriteLine("1 = Hráč vs. Hráč");
-    Console.WriteLine("2 = Hráč vs. Počítač (vy jste X, počítač je O)");
-    Console.WriteLine("3 = Konec programu");
-    Console.Write("Vaše volba: ");
-    int volba;
-    while (!int.TryParse(Console.ReadLine(), out volba) || volba < 1 || volba > 3)
-    {
-        Console.Write("Neplatný vstup! Zadejte 1, 2 nebo 3: ");
-    }
-    if (volba == 3)
-    {
-        break; 
-    }
-    bool protiPocitaci = volba == 2;
     // Výběr, kdo začíná
     char hrac = 'X';
     if (zacina == 2)

@@ -97,11 +97,35 @@ while (again.ToLower() == "a")
         string zprava = "";
         string vysledek = "";
         bool konec = false;
+        bool zpetDoMenu = false; // hráč stiskl Esc
+
+        // Nejmenší okno, do kterého se hra vejde
+        int minSirka = Math.Max(velikost * 3, 56);
+        int minVyska = velikost + 10;
 
         Console.CursorVisible = false; // schová blikající kurzor
 
         while (konec == false)
         {
+            // Dokud je okno malé, hra čeká
+            while (Console.WindowWidth < minSirka || Console.WindowHeight < minVyska)
+            {
+                Console.Clear();
+                Console.WriteLine("Okno konzole je příliš malé!");
+                Console.WriteLine("Potřeba: " + minSirka + " x " + minVyska);
+                Console.WriteLine("Aktuálně: " + Console.WindowWidth + " x " + Console.WindowHeight);
+                Console.WriteLine("Zvětšete okno a stiskněte klávesu.");
+                Console.WriteLine("Esc = menu");
+
+                if (Console.ReadKey(true).Key == ConsoleKey.Escape)
+                {
+                    zpetDoMenu = true;
+                    konec = true;
+                    break;
+                }
+                Console.Clear(); // smaže varování, aby nezůstalo pod plochou
+            }
+            if (zpetDoMenu) break;
             bool polozeno = false; // kontroluje, zda byl 
 
             if (protiPocitaci && hrac == 'O')
@@ -120,7 +144,7 @@ while (again.ToLower() == "a")
                 Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
                 Console.WriteLine("Na tahu je hráč " + hrac);
                 Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
-                Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník");
+                Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník, Esc: menu");
                 Console.WriteLine(zprava);
                 zprava = "";
 
@@ -159,6 +183,11 @@ while (again.ToLower() == "a")
                             zprava = "Toto pole je už obsazené!";
                         }
                         break;
+                        // Návrat do menu
+                        case ConsoleKey.Escape:
+                        zpetDoMenu = true;
+                        konec = true;
+                        break;
                 }
             }
 
@@ -192,6 +221,11 @@ while (again.ToLower() == "a")
 
         // Konec partie, kurzor zůstává na posledním tahu
         Console.CursorVisible = true;
+        if (zpetDoMenu)
+        {
+            hratZnovu = false; // do menu, skóre se nemění
+            continue;
+        }
         VykresliPlochu(plocha, velikost, radek, sloupec);
         Console.WriteLine(zprava);
         Console.WriteLine(vysledek);

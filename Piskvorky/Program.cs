@@ -145,8 +145,8 @@ while (again.ToLower() == "a")
                 Console.WriteLine("Na tahu je hráč " + hrac);
                 Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
                 Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník, Esc: menu");
+                Console.Write("                                        \r"); 
                 Console.WriteLine(zprava);
-                Console.Write("                                        \r"); // smaže starou zprávu
                 zprava = "";
 
                 ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše

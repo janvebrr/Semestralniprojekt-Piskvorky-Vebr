@@ -98,7 +98,7 @@ while (again.ToLower() == "a")
         string vysledek = "";
         bool konec = false;
         bool zpetDoMenu = false; // hráč stiskl Esc
-
+        bool[,] vyherne = new bool[velikost, velikost]; // pole vítězné řady
         // Nejmenší okno, do kterého se hra vejde
         int minSirka = Math.Max(velikost * 3, 56);
         int minVyska = velikost + 10;
@@ -116,7 +116,7 @@ while (again.ToLower() == "a")
                 Console.WriteLine("Aktuálně: " + Console.WindowWidth + " x " + Console.WindowHeight);
                 Console.WriteLine("Zvětšete okno a stiskněte klávesu.");
                 Console.WriteLine("Esc = menu");
-                
+
                 if (Console.ReadKey(true).Key == ConsoleKey.Escape)
                 {
                     zpetDoMenu = true;
@@ -140,12 +140,13 @@ while (again.ToLower() == "a")
             }
             else
             {
-                VykresliPlochu(plocha, velikost, radek, sloupec);
+                VykresliPlochu(plocha, velikost, radek, sloupec, vyherne);
                 Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
                 Console.WriteLine("Na tahu je hráč " + hrac);
                 Console.WriteLine("K výhře je potřeba " + delka + " v řadě");
                 Console.WriteLine("Pohyb: šipky/WASD, položení: Enter/Mezerník, Esc: menu");
                 Console.WriteLine(zprava);
+                Console.Write("                                        \r"); // smaže starou zprávu
                 zprava = "";
 
                 ConsoleKey klavesa = Console.ReadKey(true).Key; // true = klávesa se nevypíše
@@ -198,6 +199,8 @@ while (again.ToLower() == "a")
 
                 if (Vyhra(plocha, velikost, radek, sloupec, delka))
                 {
+                    OznacVyhru(plocha, velikost, radek, sloupec, delka, vyherne);
+
                     if (hrac == 'X') vyhryX++;
                     else vyhryO++;
 
@@ -227,7 +230,7 @@ while (again.ToLower() == "a")
             continue;
         }
         Console.Clear();
-        VykresliPlochu(plocha, velikost, radek, sloupec);
+        VykresliPlochu(plocha, velikost, radek, sloupec, vyherne);
         Console.WriteLine(zprava);
         Console.WriteLine(vysledek);
         Console.WriteLine("Skóre - X: " + vyhryX + ", O: " + vyhryO + ", remízy: " + remizy);
@@ -261,7 +264,7 @@ while (again.ToLower() == "a")
 //Pomocné metody
 
 // Vykreslí plochu, pole s kurzorem je v hranatých závorkách (Navíc barevne)
-static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
+static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec, bool[,] vyherne)
 {
     Console.SetCursorPosition(0, 0); // přepisujeme od začátku, neblikne to
 
@@ -277,16 +280,26 @@ static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
                 pravy = "]";
             }
 
-            Console.ForegroundColor = ConsoleColor.Yellow; // levá závorka
-            Console.Write(levy);
+            if (vyherne[r, s])
+            {
+                // Vítězné pole: černý text na zeleném pozadí
+                Console.BackgroundColor = ConsoleColor.Green;
+                Console.ForegroundColor = ConsoleColor.Black;
+                Console.Write(levy + plocha[r, s] + pravy);
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow; // levá závorka
+                Console.Write(levy);
 
-            if (plocha[r, s] == 'X') Console.ForegroundColor = ConsoleColor.Cyan;
-            else if (plocha[r, s] == 'O') Console.ForegroundColor = ConsoleColor.Red;
-            else Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.Write(plocha[r, s]);
+                if (plocha[r, s] == 'X') Console.ForegroundColor = ConsoleColor.Cyan;
+                else if (plocha[r, s] == 'O') Console.ForegroundColor = ConsoleColor.Red;
+                else Console.ForegroundColor = ConsoleColor.DarkGray;
+                Console.Write(plocha[r, s]);
 
-            Console.ForegroundColor = ConsoleColor.Yellow; // pravá závorka
-            Console.Write(pravy);
+                Console.ForegroundColor = ConsoleColor.Yellow; // pravá závorka
+                Console.Write(pravy);
+            }
 
             Console.ResetColor();
         }
@@ -313,6 +326,30 @@ static bool Vyhra(char[,] plocha, int velikost, int radek, int sloupec, int delk
     }
 
     return false;
+}
+
+// Označí všechna pole vítězné řady
+static void OznacVyhru(char[,] plocha, int velikost, int radek, int sloupec, int delka, bool[,] vyherne)
+{
+    // Směry: vodorovně, svisle, šikmo \, šikmo /
+    int[,] smery = { { 0, 1 }, { 1, 0 }, { 1, 1 }, { 1, -1 } };
+
+    for (int i = 0; i < 4; i++)
+    {
+        int posunR = smery[i, 0];
+        int posunS = smery[i, 1];
+        int vpred = Spocitej(plocha, velikost, radek, sloupec, posunR, posunS);
+        int vzad = Spocitej(plocha, velikost, radek, sloupec, -posunR, -posunS);
+
+        if (1 + vpred + vzad >= delka)
+        {
+            // k = 0 je poslední tah, záporné k je jedna strana, kladné druhá
+            for (int k = -vzad; k <= vpred; k++)
+            {
+                vyherne[radek + k * posunR, sloupec + k * posunS] = true;
+            }
+        }
+    }
 }
 
 // Spočítá stejné znaky jedním směrem (posunR a posunS určují směr)

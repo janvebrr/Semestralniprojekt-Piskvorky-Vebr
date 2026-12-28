@@ -104,7 +104,7 @@ while (again.ToLower() == "a")
         int minVyska = velikost + 10;
 
         Console.CursorVisible = false; // schová blikající kurzor
-
+        Console.Clear();
         while (konec == false)
         {
             // Dokud je okno malé, hra čeká
@@ -116,7 +116,7 @@ while (again.ToLower() == "a")
                 Console.WriteLine("Aktuálně: " + Console.WindowWidth + " x " + Console.WindowHeight);
                 Console.WriteLine("Zvětšete okno a stiskněte klávesu.");
                 Console.WriteLine("Esc = menu");
-
+                
                 if (Console.ReadKey(true).Key == ConsoleKey.Escape)
                 {
                     zpetDoMenu = true;
@@ -226,6 +226,7 @@ while (again.ToLower() == "a")
             hratZnovu = false; // do menu, skóre se nemění
             continue;
         }
+        Console.Clear();
         VykresliPlochu(plocha, velikost, radek, sloupec);
         Console.WriteLine(zprava);
         Console.WriteLine(vysledek);
@@ -259,23 +260,35 @@ while (again.ToLower() == "a")
 
 //Pomocné metody
 
-// Vykreslí plochu, pole s kurzorem je v hranatých závorkách
+// Vykreslí plochu, pole s kurzorem je v hranatých závorkách (Navíc barevne)
 static void VykresliPlochu(char[,] plocha, int velikost, int radek, int sloupec)
 {
-    Console.Clear();
+    Console.SetCursorPosition(0, 0); // přepisujeme od začátku, neblikne to
 
     for (int r = 0; r < velikost; r++)
     {
         for (int s = 0; s < velikost; s++)
         {
+            string levy = " ";
+            string pravy = " ";
             if (r == radek && s == sloupec)
             {
-                Console.Write("[" + plocha[r, s] + "]");
+                levy = "[";
+                pravy = "]";
             }
-            else
-            {
-                Console.Write(" " + plocha[r, s] + " ");
-            }
+
+            Console.ForegroundColor = ConsoleColor.Yellow; // levá závorka
+            Console.Write(levy);
+
+            if (plocha[r, s] == 'X') Console.ForegroundColor = ConsoleColor.Cyan;
+            else if (plocha[r, s] == 'O') Console.ForegroundColor = ConsoleColor.Red;
+            else Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write(plocha[r, s]);
+
+            Console.ForegroundColor = ConsoleColor.Yellow; // pravá závorka
+            Console.Write(pravy);
+
+            Console.ResetColor();
         }
         Console.WriteLine();
     }
